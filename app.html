@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<title>Hava Kâhini</title>
+<style>
+:root{
+  --bg:#07080c; --glass:rgba(20,24,34,.52); --g2:rgba(255,255,255,.055); --g3:rgba(255,255,255,.1);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --tx:#f5f7fa; --tx2:rgba(232,238,248,.64); --mut:rgba(232,238,248,.4);
+  --ok:#32d74b; --warn:#ff9f0a; --bad:#ff453a;
+  --c1:#5ac8fa; --c2:#7b61ff; --rain:#5ab0ff; --warm:#ffb340;
+  --r:24px; --gap:12px; --pad:18px; --ease-out:cubic-bezier(.23,1,.32,1);
+  --sky1:#18263a; --sky2:#36506f; --glow:rgba(120,170,230,.22);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--c1);text-decoration:none}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(110% 60% at 15% -5%,var(--sky2) 0%,transparent 70%),linear-gradient(180deg,var(--sky1) 0%,#0c0f17 52%,#07080c 100%)}
+.sky::after{content:'';position:absolute;width:70vmax;height:70vmax;right:-22vmax;top:-34vmax;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+svg.wi{width:1.3em;height:1.3em;vertical-align:-.3em;overflow:visible}
+svg.dp{width:.8em;height:.8em;vertical-align:-.05em;margin-right:2px}
+
+/* üst bar */
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+header h1 svg{width:30px;height:30px;filter:drop-shadow(0 2px 8px rgba(123,97,255,.5))}
+header h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#b9c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.loc{background:var(--g2);border:1px solid var(--line);border-radius:22px;padding:0 16px 0 12px;min-height:42px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:transform .15s var(--ease-out),background .2s;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.loc svg{width:16px;height:16px;color:#ff6b6b}
+.loc:active{transform:scale(.97)}
+.spacer{flex:1}
+.meta{color:var(--tx2);font-size:12px;text-align:right;line-height:1.35}
+button{background:var(--g2);color:var(--tx);border:1px solid var(--line);border-radius:14px;min-height:42px;min-width:42px;padding:0 14px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;transition:transform .15s var(--ease-out),background .2s;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+button:active{transform:scale(.97);background:var(--g3)}
+@media(hover:hover){button:hover,.loc:hover{background:var(--g3)}}
+
+/* kartlar */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.grid>*{min-width:0}
+@media(min-width:861px){.stick{align-self:start;position:sticky;top:16px}}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--glass);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);min-width:0;box-shadow:0 18px 40px -22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07)}
+.card h2{margin:0 0 14px;font-size:11.5px;color:var(--tx2);font-weight:700;letter-spacing:.09em;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .r{margin-left:auto;font-weight:500;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--mut)}
+.mt{margin-top:var(--gap)}
+
+/* şu an */
+.hero{background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 60%);}
+.now{display:flex;gap:18px;align-items:center}
+.now .ico{font-size:96px;line-height:0;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+.now .ico svg.wi{width:1em;height:1em;vertical-align:0}
+.now .big{font-size:92px;font-weight:200;line-height:.9;letter-spacing:-5px;margin-left:-4px}
+.now .desc{font-size:18px;font-weight:500;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.now .hl{color:var(--tx2);font-size:14px;margin-top:4px}
+.sunrow{display:flex;gap:16px;color:var(--tx2);font-size:13px;margin-top:14px;flex-wrap:wrap}
+.sunrow span{display:flex;align-items:center;gap:6px}
+.sunrow svg{width:18px;height:18px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.kv div{background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:18px;font-weight:600}
+.kv b{display:block;font-size:10.5px;color:var(--tx2);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.nc{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,rgba(255,179,64,.14),rgba(255,179,64,.03));border:1px solid rgba(255,179,64,.2);font-size:13px;color:var(--tx2)}
+.nc b{color:var(--warm);font-size:15px}
+.metar{font-size:11px;color:var(--mut);margin-top:10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+
+/* özet */
+.sum p{margin:0 0 10px;line-height:1.55}
+.sum .lead{font-size:17px;line-height:1.45}
+.sum .tom{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--g2);border:1px solid var(--line);margin:4px 0 0}
+.sum .tom .wi{width:40px;height:40px;flex:none}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--g2);border:1px solid var(--line);line-height:1.5}
+.badge.ok{color:#5be37a;background:rgba(50,215,75,.13);border-color:transparent}
+.badge.warn{color:#ffb340;background:rgba(255,159,10,.14);border-color:transparent}
+.badge.bad{color:#ff7d74;background:rgba(255,69,58,.15);border-color:transparent}
+.badge.acc{color:#9dd4ff;background:rgba(90,176,255,.18);border-color:rgba(90,176,255,.35)}
+
+/* grafik + saat şeridi */
+canvas{width:100%;height:260px;display:block;cursor:pointer}
+.legend{display:flex;gap:6px 16px;font-size:11.5px;color:var(--tx2);flex-wrap:wrap;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+.strip::-webkit-scrollbar{height:6px}.strip::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:6px}
+.hc{min-width:66px;background:var(--g2);border:1px solid var(--line);border-radius:20px;padding:14px 6px 10px;text-align:center;cursor:pointer;scroll-snap-align:start;position:relative;transition:transform .15s var(--ease-out),background .2s,border-color .2s}
+.hc:active{transform:scale(.96)}
+.hc.sel{background:linear-gradient(180deg,rgba(90,200,250,.3),rgba(123,97,255,.16));border-color:rgba(90,200,250,.55)}
+@media(hover:hover){.hc:hover{background:var(--g3)}.hc.sel:hover{background:linear-gradient(180deg,rgba(90,200,250,.34),rgba(123,97,255,.2))}.res:hover{background:var(--g2)}.dr:hover{background:var(--g2)}}
+.hc .h{font-size:12px;color:var(--tx2);font-weight:600}
+.hc .i{font-size:30px;line-height:0;margin:10px 0 8px}
+.hc .i svg.wi{width:1em;height:1em;vertical-align:0}
+.hc .t{font-size:17px;font-weight:600}
+.hc .p{font-size:11.5px;color:var(--rain);margin-top:2px;font-weight:600}
+.hc .p.lo{opacity:.4}
+.hc .c{height:3px;border-radius:3px;margin:8px 6px 0;background:rgba(255,255,255,.1);overflow:hidden}
+.hc .c i{display:block;height:100%;border-radius:3px}
+.hc .day{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;color:#1a1300;background:var(--warm);font-weight:800;padding:1px 7px;border-radius:999px;letter-spacing:.03em}
+.hd{margin-top:12px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line2);animation:fin .25s var(--ease-out)}
+.hd h2{margin:0 0 12px;font-size:14px;color:var(--tx);font-weight:600;text-transform:none;letter-spacing:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hd h2 .r{margin-left:auto;font-size:12px}
+.hd .cons{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hd .cons .wi{width:44px;height:44px;flex:none}
+.hd .cons>div{flex:1 1 0;min-width:0}
+.hd h2 .small{white-space:nowrap}
+
+/* 7 gün */
+.days{display:flex;flex-direction:column}
+.dr{display:grid;grid-template-columns:minmax(0,1.25fr) 36px 50px 32px minmax(60px,1.6fr) 32px 52px;gap:8px;align-items:center;padding:9px 8px;border-radius:14px;transition:background .2s}
+.dr+.dr{box-shadow:0 -1px 0 var(--line)}
+.dr .n{font-weight:600;min-width:0}
+.dr .n small{display:block;color:var(--tx2);font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr .i{font-size:30px;line-height:0;text-align:center}
+.dr .i svg.wi{width:1em;height:1em;vertical-align:0}
+.dr .p{color:var(--rain);font-size:13px;font-weight:600;text-align:right}
+.dr .p.lo{opacity:.4}
+.dr .tl{color:var(--tx2);text-align:right;font-weight:500}
+.dr .th{font-weight:700}
+.rb{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.08)}
+.rb i{position:absolute;top:0;bottom:0;border-radius:6px}
+.rb em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px rgba(10,12,18,.85)}
+.cf{text-align:right}
+@media(max-width:520px){.dr{grid-template-columns:minmax(0,1.3fr) 32px 44px 28px minmax(44px,1.4fr) 28px;gap:6px;padding:9px 4px}.dr .cf{display:none}}
+
+/* kaynaklar */
+.srcs{display:flex;flex-direction:column;gap:8px}
+.src{padding:12px;border-radius:18px;background:var(--g2);border:1px solid var(--line)}
+.src.off{opacity:.5}
+.src .sh{display:flex;gap:10px;align-items:flex-start}
+.src .sn{flex:1;min-width:0}
+.src .sn b{font-size:15px}
+.src .sn .badge{margin-left:6px;vertical-align:1px}
+.src .sc{text-align:right;line-height:1.1}
+.src .sc .sk{font-size:24px;display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--tx2)}
+.chip b{color:var(--tx);font-weight:600}
+.chip.dl{color:var(--warm);background:rgba(255,179,64,.1)}
+.src .sf{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.src .sf .w{flex:1;min-width:80px}
+.w{height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;min-width:56px}
+.w i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.sk{font-weight:700}
+.sk.g{color:#5be37a}.sk.y{color:#ffb340}.sk.r{color:#ff7d74}
+.mini{display:flex;gap:2px}
+.mini span{width:10px;height:16px;border-radius:3px;background:rgba(255,255,255,.08);display:inline-block}
+
+/* tablolar */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{color:var(--tx2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+#accTbl{border-spacing:0 4px}
+#accTbl td.hm{text-align:center;border-bottom:0;border-left:4px solid transparent;background-clip:padding-box;border-radius:12px}
+#accTbl td.hm .sk{font-size:16px;display:block}
+#accTbl th.num{text-align:center}
+
+.help{color:var(--tx2);font-size:14px;line-height:1.6}
+.help b{color:var(--tx)}
+.modal{position:fixed;inset:0;background:rgba(3,5,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 16px 24px;z-index:9}
+.modal.on{display:flex;animation:fin .2s var(--ease-out)}
+.modal .box{background:rgba(24,28,40,.9);border:1px solid var(--line2);border-radius:var(--r);padding:20px;width:min(560px,100%);max-height:88vh;overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);animation:up .3s var(--ease-out)}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(12px) scale(.98)}to{transform:none}}
+input[type=text]{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:14px;min-height:46px;padding:0 14px;font:inherit;font-size:16px;outline:0}
+input[type=text]:focus{border-color:rgba(90,200,250,.6);box-shadow:0 0 0 3px rgba(90,200,250,.15)}
+.res{padding:12px;border-radius:14px;cursor:pointer;min-height:44px}
+.res:active{background:var(--g2)}
+.empty{color:var(--tx2);padding:32px;text-align:center}
+.small{font-size:12px;color:var(--tx2)}
+.delta{font-size:12px;color:var(--warm)}
+footer{color:var(--mut);font-size:11.5px;text-align:center;padding:28px 0 8px;line-height:1.6}
+@media(max-width:600px){
+  :root{--pad:16px;--r:22px}
+  .now{gap:12px}.now .ico{font-size:78px}.now .big{font-size:78px}
+  .kv{grid-template-columns:1fr 1fr}
+  header .loc{order:5}header .meta{order:6;flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9f1a"/></linearGradient>
+  <linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6d8"/><stop offset="1" stop-color="#c9c1e8"/></linearGradient>
+  <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3cfe2"/></linearGradient>
+  <linearGradient id="gCloudD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6bb"/><stop offset="1" stop-color="#5d687c"/></linearGradient>
+  <linearGradient id="gBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#ffb800"/></linearGradient>
+  <linearGradient id="gOrb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset=".55" stop-color="#7b61ff"/><stop offset="1" stop-color="#d16bff"/></linearGradient>
+  <mask id="mMoon"><rect width="64" height="64" fill="#fff"/><circle cx="41" cy="22" r="15" fill="#000"/></mask>
+</defs></svg>
+<div class="wrap">
+  <header>
+    <h1><svg viewBox="0 0 32 32"><circle cx="16" cy="14" r="11" fill="url(#gOrb)"/><circle cx="12" cy="10" r="3.2" fill="#fff" opacity=".55"/><path d="M8 27h16l-2-4H10z" fill="#c9b8ff" opacity=".85"/></svg><em>Hava Kâhini</em></h1>
+    <div class="loc" id="locBtn" title="Konumu değiştir"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg><b id="locName">…</b> <span class="small">değiştir</span></div>
+    <div class="spacer"></div>
+    <div class="meta" id="metaTxt">bağlanıyor…</div>
+    <button id="refreshBtn" title="Tüm kaynakları şimdi yenile">⟳ Yenile</button>
+    <button id="helpBtn" title="Nasıl çalışır?">?</button>
+  </header>
+
+  <div class="grid">
+    <div class="card hero" id="nowCard">
+      <h2>Şu an <span class="r" id="nowMeta"></span></h2>
+      <div id="nowBody" class="empty">İlk veriler çekiliyor…</div>
+    </div>
+    <div class="card">
+      <h2>Kâhin özeti <span class="r" id="sumMeta"></span></h2>
+      <div id="summary" class="empty sum">…</div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h2>Önümüzdeki 48 saat <span class="r">bir saate dokun → kaynakların ne dediği</span></h2>
+    <canvas id="chart" height="260"></canvas>
+    <div class="legend"><span><i style="background:linear-gradient(90deg,#ffd36b,#ff7a45)"></i>birleşik sıcaklık</span><span><i style="background:rgba(255,179,64,.3)"></i>kaynaklar arası aralık</span><span><i style="background:#5ab0ff"></i>yağış ihtimali %</span><span><i style="background:#32d74b"></i>güven yüksek</span><span><i style="background:#ff453a"></i>güven düşük</span></div>
+    <div class="strip" id="strip"></div>
+    <div id="hourDetail"></div>
+  </div>
+
+  <div class="grid mt">
+    <div class="card stick">
+      <h2>7 gün</h2>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="card">
+      <h2>Kaynaklar · kim ne kadar isabetli? <span class="r" id="srcMeta"></span></h2>
+      <div class="srcs" id="srcTbl"></div>
+      <p class="help" style="margin:12px 0 0;font-size:13px">İsabet puanı: sıcaklık hatası + yağış tahmini (Brier) + hava tipi tutarlılığı. Ağırlık = puanın küpü; puan düşen kaynak birleşik tahminde hızla söz hakkını kaybeder. Ölçüm biriktikçe başlangıç puanı yerini gerçek isabete bırakır.</p>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h2>İsabet tablosu · tahmin ufkuna göre <span class="r" id="accMeta"></span></h2>
+    <div style="overflow:auto"><table id="accTbl"></table></div>
+  </div>
+  <footer>Hava Kâhini v<span id="ver"></span> · veriler: Open-Meteo (ECMWF, ICON, UKMO, GFS, ARPEGE, KNMI, DMI, JMA, GEM), MET Norway, wttr.in, 7Timer!, aviationweather.gov METAR</footer>
+</div>
+
+<div class="modal" id="locModal"><div class="box">
+  <h3 style="margin:0 0 12px">Konum seç</h3>
+  <input type="text" id="locQ" placeholder="Şehir / ilçe yaz (örn. Kadıköy, Ankara, Bodrum)…" autocomplete="off">
+  <div id="locRes" style="margin-top:8px"></div>
+  <p class="small">Konum değişince kaynakların isabet geçmişi o konum için sıfırdan birikmeye başlar (eski konumun verisi silinmez).</p>
+  <div style="text-align:right"><button onclick="closeModal('locModal')">Kapat</button></div>
+</div></div>
+
+<div class="modal" id="helpModal"><div class="box help">
+  <h3 style="margin:0 0 10px;color:var(--tx)">Nasıl çalışıyor?</h3>
+  <p><b>1. Çok kaynak.</b> Her yarım saatte 12 bağımsız tahmin modelinden saatlik veri çekilir: ECMWF (Avrupa), ICON (Almanya), UKMO (İngiltere), GFS (ABD), ARPEGE (Fransa), KNMI, DMI, JMA (Japonya), GEM (Kanada), MET Norway, wttr.in ve 7Timer!. Telefondaki uygulamaların çoğu bunlardan yalnızca birini gösterir.</p>
+  <p><b>2. Gerçekle karşılaştırma.</b> Her saat en yakın havalimanının gerçek ölçümü (METAR) alınır. "Bu saat için kim ne demişti?" sorusu sorulur ve her kaynağa sıcaklık hatası, yağış isabeti (Brier skoru) ve hava tipi tutarlılığından oluşan bir <b>isabet puanı</b> yazılır — hem genel, hem de tahmin ufkuna göre (0-3 saat, 4-6 saat, … 3-7 gün).</p>
+  <p><b>3. Ağırlıklı birleşim.</b> Birleşik tahmin, kaynakların isabet puanının küpüyle ağırlıklı ortalamasıdır. Son 14 günde en az yanılan kaynak en çok söz sahibi olur. Sistematik sapan (örn. hep 1° sıcak veren) kaynaklar ayrıca düzeltilir.</p>
+  <p><b>4. Gerçeklik kontrolü.</b> Şu anki gerçek sıcaklık ile birleşik tahmin arasındaki fark ilk saatlere sönümlenerek yansıtılır. Şu an gerçekten yağıyorsa, modeller ne derse desin ilk saatlerde yağış ihtimali yükseltilir.</p>
+  <p><b>Güven %</b>: kaynaklar ne kadar hemfikir? Sıcaklık yayılımı dar, yağış ihtimali uçlara yakın (%5 ya da %95 gibi) ve hava tipi oyları toplanmışsa güven yüksektir. Güven düşükken tahmin değişebilir — o saatlere ihtiyatla bakın.</p>
+  <p><b>Yağış %</b>: saatlik olasılıktır; günlük değer "gün içinde en az bir kez yağma" ihtimalidir.</p>
+  <p class="small">Ayarlar: <code>config.json</code> — isteğe bağlı OpenWeatherMap / WeatherAPI anahtarlarıyla 14 kaynağa çıkar. İlk günlerde puanlar başlangıç değerleridir; birkaç gün sonra gerçek isabete oturur.</p>
+  <div style="text-align:right"><button onclick="closeModal('helpModal')">Kapat</button></div>
+</div></div>
+
+<script>
+// SVG hava ikonları (64x64)
+const CLOUD='M20 48h26a10 10 0 0 0 1-20 14 14 0 0 0-27-3 10 10 0 0 0 0 23z';
+const P={
+  sun:(cx,cy,r)=>{let s='';for(let a=0;a<8;a++){const t=a*Math.PI/4,c=Math.cos(t),n=Math.sin(t);s+=`M${(cx+c*(r+5)).toFixed(1)} ${(cy+n*(r+5)).toFixed(1)}L${(cx+c*(r+10)).toFixed(1)} ${(cy+n*(r+10)).toFixed(1)}`;}
+    return `<path d="${s}" stroke="#ffc53d" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gSun)"/>`;},
+  moon:(tr='')=>`<g ${tr}><circle cx="30" cy="32" r="19" fill="url(#gMoon)" mask="url(#mMoon)"/></g>`,
+  cloud:(tr='',f='gCloud')=>`<path d="${CLOUD}" fill="url(#${f})" ${tr}/>`,
+};
+const SVG={
+  clear:n=> n? P.moon() : P.sun(32,32,12),
+  pcloudy:n=> (n? P.moon('transform="translate(-6,-8) scale(.85)"') : P.sun(23,22,9)) + P.cloud('transform="translate(8,10) scale(.82)"'),
+  cloudy:()=> P.cloud('transform="translate(14,-4) scale(.78)"','gCloudD') + P.cloud('transform="translate(-2,4)"'),
+  fog:()=> P.cloud('transform="translate(0,-8)"') + '<path d="M12 50h32M20 57h34" stroke="#aab4c4" stroke-width="3.5" stroke-linecap="round"/>',
+  rain:()=> P.cloud('transform="translate(0,-10)"') + '<path d="M24 46l-4 9M34 46l-4 9M44 46l-4 9" stroke="#5ab0ff" stroke-width="3.5" stroke-linecap="round"/>',
+  snow:()=> P.cloud('transform="translate(0,-10)"') + '<g fill="#eaf4ff"><circle cx="22" cy="50" r="3"/><circle cx="34" cy="55" r="3"/><circle cx="46" cy="50" r="3"/></g>',
+  thunder:()=> P.cloud('transform="translate(0,-10)"','gCloudD') + '<path d="M35 38l-10 14h8l-4 11 13-16h-8l5-9z" fill="url(#gBolt)"/>',
+};
+const ICON_CACHE={};
+const ico=(c,n)=>{ const k=c+(n?1:0); if(!ICON_CACHE[k]) ICON_CACHE[k]=`<svg class="wi" viewBox="0 0 64 64" aria-hidden="true">${(SVG[c]||SVG.cloudy)(!!n)}</svg>`; return ICON_CACHE[k]; };
+const DROP='<svg class="dp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 4.6 6.5 8 6.5 11.7a6.5 6.5 0 0 1-13 0c0-3.7 3.3-7.1 6.5-11.7z" fill="currentColor"/></svg>';
+const SUNUP='<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2" stroke-linecap="round"><path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 3v6M9 6l3-3 3 3"/></svg>';
+const SUNDN='<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"><path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 3v6M9 6l3 3 3-3"/></svg>';
+// arka plan gökyüzü renkleri: [üst, ışık, parıltı]
+const SKY={clear:['#174a96','#3d8ee0','rgba(255,206,84,.5)'],clearN:['#0a1030','#1d2b66','rgba(190,205,255,.25)'],
+  pcloudy:['#1f4a80','#5b86b8','rgba(255,214,120,.3)'],pcloudyN:['#0e152d','#273358','rgba(190,205,255,.18)'],
+  cloudy:['#263247','#4f5e78','rgba(200,215,235,.18)'],cloudyN:['#121722','#283042','rgba(170,185,215,.12)'],
+  rain:['#18263a','#36506f','rgba(120,170,230,.22)'],rainN:['#0b111c','#1d2c42','rgba(110,150,220,.15)'],
+  fog:['#2f3642','#5f6876','rgba(220,225,235,.18)'],snow:['#2f4060','#7f96b8','rgba(235,245,255,.3)'],
+  thunder:['#161325','#352c55','rgba(170,140,255,.25)']};
+const LABEL={clear:'Açık',pcloudy:'Parçalı bulutlu',cloudy:'Bulutlu',fog:'Sisli',rain:'Yağmurlu',snow:'Karlı',thunder:'Gök gürültülü fırtına'};
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null, selHour=null;
+const confCls=v=> v>=70?'ok':v>=50?'warn':'bad';
+const confColor=v=> v>=70?'#32d74b':v>=50?'#ff9f0a':'#ff453a';
+const skCls=v=> v>=68?'g':v>=58?'y':'r';
+const fmtT=v=> v==null?'–':Math.round(v)+'°';
+const fmtD=d=>{const x=new Date(d+'T12:00');return `${x.getDate()}.${String(x.getMonth()+1).padStart(2,'0')}`};
+const isNightNow=()=>{ if(!S||!S.hourly.length) return false; return S.hourly[0].night; };
+const tCol=t=>{const st=[[-99,'#8e7dff'],[0,'#6f9bff'],[6,'#4aa3ff'],[11,'#3dd7c8'],[16,'#8fe05a'],[21,'#ffd23f'],[27,'#ff8a3d'],[33,'#ff453a']];let c=st[0][1];for(const [v,col] of st) if(t>=v) c=col;return c;};
+
+async function load(){
+  try{
+    const r=await fetch('/api/state'); S=await r.json();
+    render();
+  }catch(e){ $('#metaTxt').textContent='sunucuya ulaşılamıyor'; }
+}
+function render(){
+  $('#ver').textContent=S.version;
+  $('#locName').textContent=S.location.name||'Konum';
+  $('#metaTxt').innerHTML=`tahminler: ${S.last_fetch||'–'} · gözlem: ${S.last_obs||'–'}<br><span class="small">${S.server_time}</span>`;
+  renderNow(); renderSummary(); drawChart(); renderStrip(); renderDays(); renderSources(); renderAcc();
+  if(selHour) showHour(selHour,true);
+}
+function setSky(cat,night){
+  const v=SKY[cat+(night?'N':'')]||SKY[cat]||SKY.cloudy, st=document.documentElement.style;
+  st.setProperty('--sky1',v[0]); st.setProperty('--sky2',v[1]); st.setProperty('--glow',v[2]);
+}
+function renderNow(){
+  const n=S.now, h0=S.hourly[0];
+  if(!n && !h0){ $('#nowBody').innerHTML='<div class="empty">İlk veriler çekiliyor… (10-20 sn)</div>'; return; }
+  const night=isNightNow();
+  const cat=n?n.cat:h0.cat, temp=n?n.temp:h0.temp;
+  setSky(cat,night);
+  const src=n? n.sources.join(' + ') : 'model';
+  $('#nowMeta').textContent = n ? `${src}${n.station?' · '+n.station:''} ${n.metar_time?'· ölçüm '+n.metar_time:''}` : '';
+  const d=S.nowcast_delta, today=S.daily[0];
+  const sun=S.sun&&h0?S.sun[h0.t.slice(0,10)]:null;
+  $('#nowBody').classList.remove('empty');
+  $('#nowBody').innerHTML=`
+    <div class="now">
+      <div class="ico">${ico(cat,night)}</div>
+      <div><div class="big">${fmtT(temp)}</div>
+        <div class="desc">${LABEL[cat]||cat}${n&&n.wet?' <span class="badge acc">şu an yağıyor</span>':''}</div>
+        ${today?`<div class="hl">↑ ${fmtT(today.tmax)} &nbsp; ↓ ${fmtT(today.tmin)} &nbsp;·&nbsp; hissedilen ${n&&n.feels!=null?fmtT(n.feels):'–'}</div>`:''}</div>
+    </div>
+    ${sun?`<div class="sunrow"><span>${SUNUP}gün doğumu ${sun[0]}</span><span>${SUNDN}gün batımı ${sun[1]}</span></div>`:''}
+    <div class="kv">
+      <div><b>Hissedilen</b>${n&&n.feels!=null?fmtT(n.feels):'–'}</div>
+      <div><b>Rüzgâr</b>${n&&n.wind!=null?Math.round(n.wind)+' <small class="small">km/sa</small>':'–'}</div>
+      <div><b>Nem</b>${n&&n.rh!=null?Math.round(n.rh)+'%':'–'}</div>
+      <div><b>Bulut</b>${n&&n.cloud!=null?Math.round(n.cloud)+'%':'–'}</div>
+    </div>
+    <div class="nc"><b>${d>0?'+':''}${d}°</b><span>Kâhin düzeltmesi · ${Math.abs(d)>=1?'modeller sapıyor, düzeltildi':'modeller tutarlı'}</span></div>
+    ${n&&n.metar_raw?`<div class="metar">${esc(n.metar_raw)}</div>`:''}`;
+}
+function renderSummary(){
+  const H=S.hourly; if(!H.length){ $('#summary').innerHTML='<div class="empty">…</div>'; return; }
+  const nOk=S.sources.filter(s=>s.ok).length, nDup=S.sources.filter(s=>s.dup_of).length;
+  $('#sumMeta').textContent=`${nOk}/${S.sources.length} kaynak aktif${nDup?` · ${nDup} kopya elendi`:''}`;
+  const next=H.slice(0,12);
+  const firstWet=next.find(h=>h.rain>=50);
+  const maxR=next.reduce((a,h)=>h.rain>a.rain?h:a,next[0]);
+  const avgConf=Math.round(next.reduce((a,h)=>a+h.conf,0)/next.length);
+  const t6=H.slice(0,6).map(h=>h.temp), tmin=Math.min(...t6), tmax=Math.max(...t6);
+  let rainTxt;
+  if(firstWet){
+    const wetRun=[];for(const h of next){ if(h.rain>=50) wetRun.push(h); else if(wetRun.length) break; }
+    rainTxt=`<b style="color:var(--rain)">${firstWet.lead===0?'Şu an':firstWet.lead===1?'1 saat içinde':firstWet.lead+' saat sonra ('+firstWet.t.slice(11,16)+')'} yağış bekleniyor</b> — ihtimal %${Math.round(firstWet.rain)}, ${wetRun.length} saat sürebilir, kaynakların %${Math.round(firstWet.wet_share)}'i hemfikir.`;
+  } else if(maxR.rain>=25){
+    rainTxt=`Önümüzdeki 12 saatte kesin yağış yok; en riskli saat <b>${maxR.t.slice(11,16)}</b> (%${Math.round(maxR.rain)}). Şemsiye tavsiye edilmez ama takipte kalın.`;
+  } else rainTxt=`Önümüzdeki 12 saatte yağış beklenmiyor (en yüksek ihtimal %${Math.round(maxR.rain)}).`;
+  const dis=S.sources.filter(s=>s.ok&&s.next[1]&&s.next[1].cat!==H[1].cat).length;
+  const disTxt = dis? `${dis} kaynak bir saat sonrası için farklı hava tipi söylüyor` : 'tüm kaynaklar bir saat sonrası için aynı hava tipinde hemfikir';
+  const tom=S.daily[1];
+  $('#summary').classList.remove('empty');
+  $('#summary').innerHTML=`
+    <p class="lead">${rainTxt}</p>
+    <p>Sıcaklık 6 saat içinde <b>${fmtT(tmin)}–${fmtT(tmax)}</b> arasında. Güven: <span class="badge ${confCls(avgConf)}">%${avgConf}</span> · ${disTxt}.</p>
+    ${tom?`<div class="tom">${ico(tom.cat,false)}<div><b>Yarın · ${DAYS[new Date(tom.date+'T12:00').getDay()]}</b><br><span class="small">${LABEL[tom.cat]}, ${fmtT(tom.tmin)} / ${fmtT(tom.tmax)}, yağış %${tom.rain}, güven %${tom.conf}</span></div></div>`:''}
+    <p class="small" style="margin:12px 0 0">Bir saate tıklayınca o saat için her kaynağın ne dediğini görürsünüz.</p>`;
+}
+function drawChart(){
+  const cv=$('#chart'), H=S.hourly.slice(0,48); if(!H.length) return;
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, Hh=260;
+  cv.width=W*dpr; cv.height=Hh*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  c.clearRect(0,0,W,Hh);
+  const L=34,R=38,T=22,B=36, pw=W-L-R, ph=Hh-T-B, cw=pw/H.length;
+  const x=i=>L+cw*(i+.5);
+  const tAll=H.flatMap(h=>[h.tmin,h.tmax,h.temp]);
+  let tmin=Math.floor(Math.min(...tAll)-1), tmax=Math.ceil(Math.max(...tAll)+1); if(tmax-tmin<6){tmax=tmin+6}
+  const y=t=>T+ph*(1-(t-tmin)/(tmax-tmin));
+  const font=getComputedStyle(document.body).fontFamily;
+  // ızgara + etiketler
+  c.font='11px '+font; c.textAlign='right'; c.textBaseline='middle';
+  const step=(tmax-tmin)>16?4:2;
+  c.setLineDash([2,5]); c.lineWidth=1;
+  for(let t=Math.ceil(tmin/step)*step;t<=tmax;t+=step){ c.strokeStyle='rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(L,y(t)); c.lineTo(W-R,y(t)); c.stroke(); c.fillStyle='rgba(232,238,248,.55)'; c.fillText(t+'°',L-6,y(t)); }
+  c.setLineDash([]);
+  // gece gölgesi (birleşik bloklar)
+  for(let i=0,s=-1;i<=H.length;i++){ const nt=i<H.length&&H[i].night; if(nt&&s<0) s=i; if(!nt&&s>=0){ c.fillStyle='rgba(110,130,255,.07)'; c.fillRect(L+cw*s,T,cw*(i-s),ph); s=-1; } }
+  // yağış çubukları
+  const bw=Math.max(2,cw*.6), rr=Math.min(3,bw/2);
+  const rg=c.createLinearGradient(0,T,0,T+ph); rg.addColorStop(0,'rgba(90,176,255,.9)'); rg.addColorStop(1,'rgba(90,176,255,.18)');
+  c.fillStyle=rg;
+  H.forEach((h,i)=>{ const hh=ph*h.rain/100; if(hh<1) return; c.beginPath(); if(c.roundRect) c.roundRect(x(i)-bw/2,T+ph-hh,bw,hh,[rr,rr,0,0]); else c.rect(x(i)-bw/2,T+ph-hh,bw,hh); c.fill(); });
+  c.textAlign='left'; c.fillStyle='rgba(90,176,255,.85)'; c.fillText('100%',W-R+5,T); c.fillText('50%',W-R+5,T+ph/2); c.fillText('0%',W-R+5,T+ph);
+  // yumuşak eğri (Catmull-Rom → Bezier)
+  const curve=(P,move)=>{ move?c.moveTo(P[0][0],P[0][1]):c.lineTo(P[0][0],P[0][1]);
+    for(let i=0;i<P.length-1;i++){ const p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2;
+      c.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]); } };
+  const pts=H.map((h,i)=>[x(i),y(h.temp)]);
+  // kaynak aralığı bandı
+  c.beginPath(); curve(H.map((h,i)=>[x(i),y(h.tmax)]),true); curve(H.map((h,i)=>[x(i),y(h.tmin)]).reverse(),false); c.closePath();
+  c.fillStyle='rgba(255,179,64,.15)'; c.fill();
+  // çizgi altı dolgu
+  c.beginPath(); curve(pts,true); c.lineTo(pts[pts.length-1][0],T+ph); c.lineTo(pts[0][0],T+ph); c.closePath();
+  const ag=c.createLinearGradient(0,T,0,T+ph); ag.addColorStop(0,'rgba(255,170,70,.22)'); ag.addColorStop(1,'rgba(255,170,70,0)'); c.fillStyle=ag; c.fill();
+  // sıcaklık çizgisi
+  const lg=c.createLinearGradient(0,T,0,T+ph); lg.addColorStop(0,'#ff7a45'); lg.addColorStop(1,'#ffd36b');
+  c.beginPath(); curve(pts,true); c.strokeStyle=lg; c.lineWidth=2.8; c.lineJoin='round'; c.lineCap='round';
+  c.shadowColor='rgba(255,140,60,.55)'; c.shadowBlur=10; c.stroke(); c.shadowBlur=0;
+  // güven şeridi
+  H.forEach((h,i)=>{ c.fillStyle=confColor(h.conf); c.globalAlpha=.8; c.beginPath(); if(c.roundRect) c.roundRect(x(i)-cw/2+.5,T+ph+5,Math.max(1,cw-1.5),3,1.5); else c.rect(x(i)-cw/2+.5,T+ph+5,Math.max(1,cw-1.5),3); c.fill(); c.globalAlpha=1; });
+  // seçili saat
+  const si=H.findIndex(h=>h.t===selHour);
+  if(si>=0){ c.strokeStyle='rgba(255,255,255,.45)'; c.setLineDash([3,4]); c.beginPath(); c.moveTo(x(si),T); c.lineTo(x(si),T+ph); c.stroke(); c.setLineDash([]); }
+  // şimdi + seçili nokta
+  [[0,'#ffd36b'],...(si>0?[[si,'#fff']]:[])].forEach(([i,col])=>{ c.beginPath(); c.arc(pts[i][0],pts[i][1],5,0,7); c.fillStyle=col; c.fill(); c.lineWidth=3; c.strokeStyle='rgba(12,14,22,.9)'; c.stroke(); });
+  // x etiketleri
+  c.textAlign='center'; c.textBaseline='top'; c.fillStyle='rgba(232,238,248,.55)';
+  H.forEach((h,i)=>{ const hh=h.t.slice(11,13); if(i%3===0){ c.fillText(hh,x(i),T+ph+13);} if(hh==='00'){ c.font='600 11px '+font; c.fillStyle='#ffb340'; c.fillText(DAYS[new Date(h.t.slice(0,10)+'T12:00').getDay()].slice(0,3),x(i),T+ph+24); c.font='11px '+font; c.fillStyle='rgba(232,238,248,.55)'; } });
+  // tepe sıcaklık etiketleri
+  c.textBaseline='bottom'; c.font='600 12px '+font; c.lineWidth=3; c.strokeStyle='rgba(10,12,18,.75)'; c.fillStyle='#ffd9a0';
+  H.forEach((h,i)=>{ if(i%6===0){ const tx=Math.round(h.temp)+'°', ty=y(h.temp)-8; c.strokeText(tx,x(i),ty); c.fillText(tx,x(i),ty);} });
+  cv.onclick=e=>{ const r=cv.getBoundingClientRect(); const i=Math.floor((e.clientX-r.left-L)/pw*H.length); if(H[i]) showHour(H[i].t); };
+}
+function renderStrip(){
+  const H=S.hourly.slice(0,48);
+  $('#strip').innerHTML=H.map((h,i)=>{
+    const hh=h.t.slice(11,16); const day=hh==='00:00'||i===0? DAYS[new Date(h.t.slice(0,10)+'T12:00').getDay()].slice(0,3):'';
+    return `<div class="hc ${selHour===h.t?'sel':''}" data-t="${h.t}">${day?`<span class="day">${day}</span>`:''}<div class="h">${i===0?'Şimdi':hh}</div><div class="i">${ico(h.cat,h.night)}</div><div class="t">${fmtT(h.temp)}</div><div class="p ${h.rain<20?'lo':''}">${DROP}${Math.round(h.rain)}%</div><div class="c" title="güven %${Math.round(h.conf)}"><i style="width:${h.conf}%;background:${confColor(h.conf)}"></i></div></div>`;
+  }).join('');
+  document.querySelectorAll('.hc').forEach(el=>el.onclick=()=>showHour(el.dataset.t));
+}
+function closeHour(){ selHour=null; $('#hourDetail').innerHTML=''; renderStrip(); drawChart(); return false; }
+async function showHour(t,silent){
+  selHour=t;
+  document.querySelectorAll('.hc').forEach(el=>el.classList.toggle('sel',el.dataset.t===t));
+  drawChart();
+  const r=await fetch('/api/hour?t='+encodeURIComponent(t)); const d=await r.json();
+  const c=d.consensus; const dt=new Date(t.slice(0,10)+'T12:00');
+  const rows=d.sources.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${ico(s.cat,c&&c.night)} <span class="small">${LABEL[s.cat]}</span></td><td class="num">${s.temp!=null?s.temp.toFixed(1)+'°':'–'}</td><td class="num" style="color:var(--rain)">%${s.rain}</td><td class="num small">${s.precip?s.precip.toFixed(1)+' mm':'–'}</td><td class="num small">${s.wind!=null?Math.round(s.wind)+' km/sa':'–'}</td><td><div class="w" title="ağırlık payı %${s.share}"><i style="width:${Math.min(100,s.share*3)}%"></i></div></td><td class="num small">%${s.share}</td></tr>`).join('');
+  $('#hourDetail').innerHTML=`<div class="hd">
+    <h2>${DAYS[dt.getDay()]} ${t.slice(11,16)} · ${d.lead===0?'şu an':d.lead+' saat sonra'} <span class="small">· ufuk: ${d.bucket}</span> <span class="r"><a href="#" onclick="return closeHour()">kapat ✕</a></span></h2>
+    ${c?`<div class="cons">${ico(c.cat,c.night)}<div><b style="font-size:24px;font-weight:600">${fmtT(c.temp)}</b> <span class="small">(kaynaklar ${fmtT(c.tmin)}–${fmtT(c.tmax)})</span><br><span style="color:var(--rain)">${DROP}%${Math.round(c.rain)} yağış</span> · ${LABEL[c.cat]} · güven <span class="badge ${confCls(c.conf)}">%${Math.round(c.conf)}</span> · ${c.n} kaynak</div></div>`:''}
+    <div style="overflow:auto"><table><tr><th>Kaynak</th><th>Hava</th><th class="num">Sıcaklık</th><th class="num">Yağış %</th><th class="num">Miktar</th><th class="num">Rüzgâr</th><th>Ağırlık</th><th class="num">Pay</th></tr>${rows}</table></div></div>`;
+  if(!silent) $('#hourDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderDays(){
+  const D=S.daily; if(!D.length){ $('#days').innerHTML='<div class="empty">…</div>'; return; }
+  const lo=Math.min(...D.map(d=>d.tmin)), hi=Math.max(...D.map(d=>d.tmax)), sp=Math.max(1,hi-lo);
+  const pos=t=>Math.max(0,Math.min(100,(t-lo)/sp*100));
+  const nowT=S.now?S.now.temp:null;
+  $('#days').innerHTML=D.map((d,i)=>{const dt=new Date(d.date+'T12:00'); const a=pos(d.tmin), b=pos(d.tmax);
+    return `<div class="dr"><div class="n">${i===0?'Bugün':i===1?'Yarın':DAYS[dt.getDay()]}<small>${fmtD(d.date)} · ${LABEL[d.cat]}${d.precip>=1?` · ${d.precip} mm`:''}${d.wind>=30?` · rüzgâr ${d.wind} km/sa`:''}</small></div>
+      <div class="i">${ico(d.cat,false)}</div>
+      <div class="p ${d.rain<20?'lo':''}" title="yağış ihtimali">${DROP}%${d.rain}</div>
+      <div class="tl">${fmtT(d.tmin)}</div>
+      <div class="rb"><i style="left:${a}%;width:${Math.max(3,b-a)}%;background:linear-gradient(90deg,${tCol(d.tmin)},${tCol(d.tmax)})"></i>${i===0&&nowT!=null?`<em style="left:${pos(nowT)}%" title="şu an ${fmtT(nowT)}"></em>`:''}</div>
+      <div class="th">${fmtT(d.tmax)}</div>
+      <div class="cf"><span class="badge ${confCls(d.conf)}" title="güven">%${d.conf}</span></div></div>`;}).join('');
+}
+function renderSources(){
+  $('#srcMeta').textContent=S.stats_days?`${S.stats_days} günlük ölçüm · pencere ${S.stats_window} gün`:'henüz ölçüm yok · başlangıç puanları';
+  const H=S.hourly;
+  $('#srcTbl').innerHTML=S.sources.map(s=>{
+    const st=s.stats;
+    const mini=s.next.slice(1,13).map((p,i)=>{ if(!p) return '<span title="veri yok"></span>'; const bg=p.rain>=50?'#5ab0ff':p.rain>=25?'rgba(90,176,255,.45)':p.cat==='clear'?'rgba(255,179,64,.55)':'rgba(255,255,255,.14)'; return `<span style="background:${bg}" title="${H[i+1]?H[i+1].t.slice(11,16):''} ${LABEL[p.cat]} ${Math.round(p.temp)}° %${p.rain}"></span>`;}).join('');
+    const badge=s.ok?`<span class="badge ok" title="son alım ${esc(s.at)}">aktif</span>`:s.dup_of?`<span class="badge warn" title="${esc(s.err)}">kopya</span>`:`<span class="badge bad" title="${esc(s.err)}">hata</span>`;
+    return `<div class="src ${s.ok?'':'off'}">
+      <div class="sh"><div class="sn"><b>${esc(s.name)}</b>${badge}<br><span class="small">${esc(s.org)}</span></div>
+        <div class="sc" title="isabet puanı (0-100)"><span class="sk ${skCls(s.eff)}">${s.eff.toFixed(0)}</span><span class="small">${st?`n=${st.n}`:'başlangıç'}</span></div></div>
+      ${st?`<div class="chips"><span class="chip" title="ortalama sıcaklık hatası">sıc. hata <b>${st.mae.toFixed(1)}°</b></span><span class="chip" title="hava tipi isabeti (açık/kapalı/yağış)">tip <b>%${st.hit}</b></span><span class="chip" title="yağış Brier skoru (düşük iyi)">Brier <b>${st.brier.toFixed(2)}</b></span>${Math.abs(s.bias)>=0.3?`<span class="chip dl">sapma ${s.bias>0?'+':''}${s.bias}°</span>`:''}</div>`:''}
+      <div class="sf"><div class="w" title="ağırlık payı"><i style="width:${Math.min(100,s.share*3)}%"></i></div><span class="small">pay %${s.share}</span><div class="mini" title="sonraki 12 saat: mavi=yağış, sarı=açık">${mini}</div></div>
+    </div>`;}).join('');
+}
+function renderAcc(){
+  const B=S.buckets;
+  const any=S.sources.some(s=>Object.keys(s.buckets||{}).length);
+  $('#accMeta').textContent = any? 'ufuk başına isabet puanı (n = puanlanan tahmin sayısı)':'ilk gözlemler biriktikçe dolacak (yaklaşık 2-3 saat)';
+  const hm=v=>{const a=(.1+Math.min(1,Math.abs(v-60)/30)*.2).toFixed(2); return v>=68?`rgba(50,215,75,${a})`:v>=58?`rgba(255,159,10,${a})`:`rgba(255,69,58,${a})`;};
+  const rows=S.sources.map(s=>`<tr><td><b>${esc(s.name)}</b></td>${B.map((b,i)=>{const x=(s.buckets||{})[i]; return x?`<td class="hm" style="background:${hm(x.skill)}"><span class="sk ${skCls(x.skill)}">${x.skill.toFixed(0)}</span><span class="small">${x.mae.toFixed(1)}° · n${x.n}</span></td>`:'<td class="num small" style="text-align:center">–</td>';}).join('')}</tr>`).join('');
+  $('#accTbl').innerHTML=`<tr><th>Kaynak</th>${B.map(b=>`<th class="num">${b}</th>`).join('')}</tr>${rows}`;
+}
+// konum
+$('#locBtn').onclick=()=>{ $('#locModal').classList.add('on'); $('#locQ').focus(); };
+$('#helpBtn').onclick=()=>$('#helpModal').classList.add('on');
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+let qT=null;
+$('#locQ').oninput=()=>{ clearTimeout(qT); qT=setTimeout(async()=>{ const q=$('#locQ').value.trim(); if(q.length<2) return; const r=await fetch('/api/geocode?q='+encodeURIComponent(q)); const d=await r.json();
+  $('#locRes').innerHTML=d.map(x=>`<div class="res" data-n="${esc(x.name)}" data-lat="${x.lat}" data-lon="${x.lon}">📍 ${esc(x.label)} <span class="small">(${x.lat.toFixed(2)}, ${x.lon.toFixed(2)})</span></div>`).join('')||'<div class="small">sonuç yok</div>';
+  document.querySelectorAll('.res').forEach(el=>el.onclick=async()=>{ await fetch('/api/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:el.dataset.n,lat:+el.dataset.lat,lon:+el.dataset.lon})}); closeModal('locModal'); selHour=null; $('#hourDetail').innerHTML=''; $('#nowBody').innerHTML='<div class="empty">Yeni konum için veriler çekiliyor…</div>'; setTimeout(load,4000); setTimeout(load,12000); });
+},350); };
+$('#refreshBtn').onclick=async()=>{ $('#refreshBtn').textContent='⟳ yenileniyor…'; await fetch('/api/refresh',{method:'POST'}); setTimeout(()=>{load(); $('#refreshBtn').textContent='⟳ Yenile';},8000); };
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{ if(e.target===m) m.classList.remove('on'); });
+window.addEventListener('resize',()=>{ if(S) drawChart(); });
+load(); setInterval(load,60000);
+</script>
+</body>
+</html>
